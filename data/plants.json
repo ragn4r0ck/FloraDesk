@@ -1,0 +1,7 @@
+[
+  {"id":"p1","name":"Monstera deliciosa","scientificName":"Monstera deliciosa","category":"Plante d’intérieur","exposure":"Lumière indirecte","quantity":12,"price":180,"image":"https://images.unsplash.com/photo-1614594975525-e45190c55d0b?auto=format&fit=crop&w=700&q=80"},
+  {"id":"p2","name":"Menthe verte","scientificName":"Mentha spicata","category":"Aromatique","exposure":"Soleil ou mi-ombre","quantity":4,"price":15,"image":"https://images.unsplash.com/photo-1628556270448-4d4e4148e1b1?auto=format&fit=crop&w=700&q=80"},
+  {"id":"p3","name":"Citronnier","scientificName":"Citrus limon","category":"Arbre fruitier","exposure":"Plein soleil","quantity":8,"price":250,"image":"https://images.unsplash.com/photo-1590502593747-42a996133562?auto=format&fit=crop&w=700&q=80"},
+  {"id":"p4","name":"Aloe vera","scientificName":"Aloe barbadensis miller","category":"Succulente","exposure":"Plein soleil","quantity":18,"price":45,"image":"https://images.unsplash.com/photo-1509423350716-97f9360b4e09?auto=format&fit=crop&w=700&q=80"},
+  {"id":"p5","name":"Lavande","scientificName":"Lavandula angustifolia","category":"Aromatique","exposure":"Plein soleil","quantity":5,"price":35,"image":"https://images.unsplash.com/photo-1499002238440-d264edd596ec?auto=format&fit=crop&w=700&q=80"}
+]
