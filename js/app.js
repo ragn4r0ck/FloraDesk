@@ -36,9 +36,9 @@ function render() {
 }
 
 function createPlantCard(plant) {
-  const image = plant.image ? `<img src="${escapeHtml(plant.image)}" alt="${escapeHtml(plant.name)}">` : '';
-  const badge = plant.quantity <= 5 ? '<span>Stock critique</span>' : '';
-  return `<article>${image}<h3>${escapeHtml(plant.name)}</h3><p>${escapeHtml(plant.scientificName)}</p>${badge}<p>Stock ${plant.quantity} · ${money(plant.price)}</p><p>${escapeHtml(plant.category)} · ${escapeHtml(plant.exposure)}</p><button type="button" data-edit="${escapeHtml(plant.id)}">Modifier</button><button type="button" data-delete="${escapeHtml(plant.id)}">Supprimer</button></article>`;
+  const image = plant.image ? `<img class="h-44 w-full bg-stone-100 object-cover" src="${escapeHtml(plant.image)}" alt="${escapeHtml(plant.name)}" loading="lazy" onerror="this.hidden=true">` : '';
+  const badge = plant.quantity <= 5 ? '<span class="rounded bg-amber-50 px-2 py-1 text-xs font-medium text-amber-800">Stock critique</span>' : '';
+  return `<article class="flex min-w-0 flex-col overflow-hidden rounded-lg border border-stone-200 bg-white"><div class="relative">${image}${badge ? `<span class="absolute right-3 top-3">${badge}</span>` : ''}</div><div class="flex flex-1 flex-col p-4"><div><h3 class="font-semibold text-stone-800">${escapeHtml(plant.name)}</h3><p class="mt-1 text-sm italic text-stone-500">${escapeHtml(plant.scientificName)}</p></div><div class="mt-4 flex justify-between border-t border-stone-100 pt-3 text-sm"><span class="text-stone-500">Stock <strong class="text-stone-800">${plant.quantity}</strong></span><span class="font-medium text-stone-800">${money(plant.price)} / unité</span></div><p class="mt-2 text-sm text-stone-500">${escapeHtml(plant.category)} · ${escapeHtml(plant.exposure)}</p><div class="mt-auto flex justify-end gap-2 pt-4"><button class="rounded-md border border-stone-300 px-3 py-1.5 text-sm hover:bg-stone-50" type="button" data-edit="${escapeHtml(plant.id)}">Modifier</button><button class="rounded-md border border-red-200 px-3 py-1.5 text-sm text-red-700 hover:bg-red-50" type="button" data-delete="${escapeHtml(plant.id)}">Supprimer</button></div></div></article>`;
 }
 
 function openForm(plant = null) {
