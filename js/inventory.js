@@ -1,78 +1,140 @@
-import { readSavedPlants, savePlants } from './storage.js';
+import { lirePlantes, sauvegarderPlantes } from './storage.js';
 
-export async function loadPlants() {
-  const savedPlants = readSavedPlants();
-  if (savedPlants) return savedPlants;
-  const response = await fetch('./data/plants.json');
-  if (!response.ok) throw new Error('Le fichier des plantes ne peut pas être chargé.');
-  return response.json();
-}
+export async function chargerPlantes() {
+  try {
+    const sauvegarde = lirePlantes();
 
-export function storePlants(plants) {
-  savePlants(plants);
-}
-
-export function getInventoryTotals(plants) {
-  return plants.reduce((totals, plant) => {
-    totals.units += Number(plant.quantity);
-    totals.value += Number(plant.quantity) * Number(plant.price);
-    return totals;
-  }, { references: plants.length, units: 0, value: 0 });
-}
-
-export function getVisiblePlants(plants, search, category, sort) {
-  const term = search.trim().toLowerCase();
-  const visiblePlants = plants.filter(plant => {
-    const matchesSearch = `${plant.name} ${plant.scientificName}`.toLowerCase().includes(term);
-    const matchesCategory = !category || plant.category === category;
-    return matchesSearch && matchesCategory;
-  });
-
-  visiblePlants.sort((first, second) => {
-    if (sort.startsWith('name')) {
-      const direction = sort.endsWith('desc') ? -1 : 1;
-      return first.name.localeCompare(second.name, 'fr') * direction;
+    if (Array.isArray(sauvegarde)) {
+      return normaliserPlantes(sauvegarde);
     }
-    const property = sort.startsWith('price') ? 'price' : 'quantity';
-    const direction = sort.endsWith('desc') ? -1 : 1;
-    return (first[property] - second[property]) * direction;
+  } catch (erreur) {
+    localStorage.removeItem('floradesk-plants');
+  }
+
+  const reponse = await fetch('./data/plants.json');
+
+  if (!reponse.ok) {
+    throw new Error(`Chargement du fichier JSON impossible (${reponse.status}).`);
+  }
+
+  const plantes = await reponse.json();
+
+  if (!Array.isArray(plantes)) {
+    throw new Error('Le fichier JSON ne contient pas une liste de plantes.');
+  }
+
+  return normaliserPlantes(plantes);
+}
+
+function normaliserPlantes(plantes) {
+  return plantes.map(plante => {
+    if (!plante.exposure) {
+      plante.exposure = plante.exposition || '';
+    }
+
+    return plante;
   });
-  return visiblePlants;
 }
 
-export function getInventoryTotals(plants) {
-  return plants.reduce((totals, plant) => {
-    totals.units += Number(plant.quantity);
-    totals.value += Number(plant.quantity) * Number(plant.price);
-    return totals;
-  }, { references: plants.length, units: 0, value: 0 });
+export function enregistrerPlantes(plantes) {
+  sauvegarderPlantes(plantes);
 }
 
-export function makePlant(form, id) {
-  const name = form.elements.name.value.trim();
-  const quantity = Number(form.elements.quantity.value);
-  const price = Number(form.elements.price.value);
-  const image = form.elements.image.value.trim();
-  const errors = {
-    name: /^[\p{L}][\p{L} '\-]{1,49}$/u.test(name) ? '' : 'Saisissez un nom valide.',
-    categoryInput: form.elements['category-input'].value.trim() ? '' : 'Saisissez une catégorie.',
-    exposure: form.elements.exposure.value.trim() ? '' : 'Saisissez une exposition.',
-    quantity: Number.isInteger(quantity) && quantity >= 0 ? '' : 'Saisissez un nombre entier égal ou supérieur à zéro.',
-    price: Number.isFinite(price) && price > 0 ? '' : 'Saisissez un prix supérieur à zéro.',
-    image: !image || /^https?:\/\//i.test(image) ? '' : 'L’URL doit commencer par http:// ou https://.'
+export function calculerTotaux(plantes) {
+  let quantiteTotale = 0;
+  let valeurTotale = 0;
+
+  plantes.forEach(plante => {
+    quantiteTotale += Number(plante.quantity);
+    valeurTotale += Number(plante.quantity) * Number(plante.price);
+  });
+
+  return {
+    references: plantes.length,
+    quantiteTotale,
+    valeurTotale
   };
-  if (Object.values(errors).some(error => error)) return { errors };
-
-  return { errors, plant: {
-    id: id || crypto.randomUUID(),
-    name,
-    scientificName: form.elements.scientific.value.trim(),
-    category: form.elements['category-input'].value.trim(),
-    exposure: form.elements.exposure.value.trim(),
-    quantity,
-    price,
-    image
-  } };
 }
 
+export function filtrerEtTrierPlantes(plantes, recherche, categorie, tri) {
+  const motRecherche = recherche.trim().toLowerCase();
+  const visibles = plantes.filter(plante => {
+    const noms = `${plante.name} ${plante.scientificName}`.toLowerCase();
+    const correspondRecherche = noms.includes(motRecherche);
+    const correspondCategorie = !categorie || plante.category === categorie;
 
+    return correspondRecherche && correspondCategorie;
+  });
+
+  visibles.sort((premierePlante, secondePlante) => {
+    if (tri === 'name-asc') {
+      return premierePlante.name.localeCompare(secondePlante.name, 'fr');
+    }
+
+    if (tri === 'name-desc') {
+      return secondePlante.name.localeCompare(premierePlante.name, 'fr');
+    }
+
+    if (tri === 'price-asc') {
+      return premierePlante.price - secondePlante.price;
+    }
+
+    if (tri === 'price-desc') {
+      return secondePlante.price - premierePlante.price;
+    }
+
+    if (tri === 'quantity-asc') {
+      return premierePlante.quantity - secondePlante.quantity;
+    }
+
+    return secondePlante.quantity - premierePlante.quantity;
+  });
+
+  return visibles;
+}
+
+export function validerPlante(formulaire, id) {
+  const nom = formulaire.elements.name.value.trim();
+  const categorie = formulaire.elements['category-input'].value.trim();
+  const exposition = formulaire.elements.exposure.value.trim();
+  const quantite = formulaire.elements.quantity.value;
+  const prix = formulaire.elements.price.value;
+  const image = formulaire.elements.image.value.trim();
+
+  if (nom.length < 2) {
+    return { erreur: 'Saisissez un nom valide.' };
+  }
+
+  if (!categorie) {
+    return { erreur: 'Saisissez une catégorie.' };
+  }
+
+  if (!exposition) {
+    return { erreur: 'Saisissez une exposition.' };
+  }
+
+  if (!/^\d+$/.test(quantite)) {
+    return { erreur: 'Saisissez une quantité entière.' };
+  }
+
+  if (!/^\d+(\.\d{1,2})?$/.test(prix) || Number(prix) <= 0) {
+    return { erreur: 'Saisissez un prix supérieur à zéro.' };
+  }
+
+  if (image && !image.startsWith('http')) {
+    return { erreur: 'L’adresse de l’image doit commencer par http.' };
+  }
+
+  return {
+    plante: {
+      id: id || Date.now(),
+      name: nom,
+      scientificName: formulaire.elements.scientific.value.trim(),
+      category: categorie,
+      exposure: exposition,
+      quantity: Number(quantite),
+      price: Number(prix),
+      image
+    }
+  };
+}

@@ -1,16 +1,16 @@
-export function readSavedPlants() {
-  const savedPlants = localStorage.getItem('floradesk-plants');
-  return savedPlants ? JSON.parse(savedPlants) : null;
+export function lirePlantes() {
+  const texte = localStorage.getItem('floradesk-plants');
+  return texte ? JSON.parse(texte) : null;
 }
 
-export function savePlants(plants) {
-  localStorage.setItem('floradesk-plants', JSON.stringify(plants));
+export function sauvegarderPlantes(plantes) {
+  localStorage.setItem('floradesk-plants', JSON.stringify(plantes));
 }
 
-export function readSavedCity() {
+export function lireVille() {
   return localStorage.getItem('floradesk-city') || 'Rabat';
 }
 
-export function saveCity(city) {
-  localStorage.setItem('floradesk-city', city);
+export function sauvegarderVille(ville) {
+  localStorage.setItem('floradesk-city', ville);
 }
